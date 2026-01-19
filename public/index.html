@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+	<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Feedback Analyzer - Cloudflare</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		:root {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #0A0E27;
+			--bg-light: #141B2D;
+			--bg-card: rgba(26, 35, 50, 0.8);
+			--bg-card-hover: rgba(26, 35, 50, 0.95);
+			--text: #E8EAED;
+			--text-muted: #9AA0A6;
+			--border: rgba(45, 55, 72, 0.5);
+			--border-hover: rgba(243, 128, 32, 0.3);
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+			--shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.1);
+			--shadow-md: 0 4px 16px rgba(0, 0, 0, 0.2);
+			--shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.3);
+			--shadow-glow: 0 0 20px rgba(243, 128, 32, 0.2);
+		}
+
+		[data-theme="light"] {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #FFFFFF;
+			--bg-light: #F8F9FA;
+			--bg-card: rgba(255, 255, 255, 0.9);
+			--bg-card-hover: rgba(255, 255, 255, 1);
+			--text: #1A1A1A;
+			--text-muted: #6B7280;
+			--border: rgba(243, 128, 32, 0.2);
+			--border-hover: rgba(243, 128, 32, 0.4);
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+			--shadow-sm: 0 2px 8px rgba(243, 128, 32, 0.1);
+			--shadow-md: 0 4px 16px rgba(243, 128, 32, 0.15);
+			--shadow-lg: 0 8px 32px rgba(243, 128, 32, 0.2);
+			--shadow-glow: 0 0 20px rgba(243, 128, 32, 0.3);
+		}
+
+		[data-theme="light"] body {
+			background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 50%, #FFFFFF 100%) !important;
+		}
+
+		[data-theme="light"] body::before {
+			background: 
+				radial-gradient(circle at 20% 50%, rgba(243, 128, 32, 0.08) 0%, transparent 50%),
+				radial-gradient(circle at 80% 80%, rgba(30, 136, 229, 0.08) 0%, transparent 50%) !important;
+		}
+
+		[data-theme="light"] header {
+			background: rgba(255, 255, 255, 0.9) !important;
+			backdrop-filter: blur(20px);
+			border-bottom: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .stat-card,
+		html[data-theme="light"] .feedback-card {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+			box-shadow: 0 2px 12px rgba(243, 128, 32, 0.1) !important;
+		}
+
+		html[data-theme="light"] .stat-card:hover,
+		html[data-theme="light"] .feedback-card:hover {
+			background: rgba(255, 255, 255, 1) !important;
+			border-color: rgba(243, 128, 32, 0.4) !important;
+			box-shadow: 0 8px 24px rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .btn-secondary {
+			background: rgba(255, 255, 255, 0.8) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+			color: var(--text) !important;
+		}
+
+		html[data-theme="light"] .btn-secondary:hover {
+			background: rgba(243, 128, 32, 0.1) !important;
+			border-color: var(--primary) !important;
+		}
+
+		html[data-theme="light"] .search-box,
+		html[data-theme="light"] .form-input,
+		html[data-theme="light"] .form-textarea,
+		html[data-theme="light"] .form-select {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+			color: var(--text) !important;
+		}
+
+		html[data-theme="light"] .filter-btn {
+			background: rgba(255, 255, 255, 0.8) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .filter-btn:hover,
+		html[data-theme="light"] .filter-btn.active {
+			background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+			border-color: var(--primary) !important;
+			color: white !important;
+		}
+
+		html[data-theme="light"] .modal {
+			background: rgba(0, 0, 0, 0.6) !important;
+		}
+
+		html[data-theme="light"] .modal-content {
+			background: rgba(255, 255, 255, 0.98) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+		}
+
+		html[data-theme="light"] .stat-label,
+		html[data-theme="light"] .feedback-content {
+			color: var(--text-muted) !important;
+		}
+
+		html[data-theme="light"] .tag {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+			color: var(--text-muted) !important;
+		}
+
+		html[data-theme="light"] .tag:hover {
+			background: rgba(243, 128, 32, 0.1) !important;
+			border-color: var(--primary) !important;
+			color: var(--primary) !important;
+		}
+
+		html[data-theme="light"] .stat-value,
+		html[data-theme="light"] .feedback-title {
+			color: var(--text) !important;
+		}
+
+		html[data-theme="light"] .feedback-summary {
+			background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(248, 249, 250, 0.95)) !important;
+			border-left: 4px solid var(--primary) !important;
+			box-shadow: 0 2px 8px rgba(243, 128, 32, 0.1) !important;
+		}
+
+		html[data-theme="light"] .feedback-summary::before {
+			background: #FFFFFF !important;
+			border: 2px solid var(--primary) !important;
+		}
+
+		html[data-theme="light"] .tag {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+			color: var(--text-muted) !important;
+		}
+
+		html[data-theme="light"] .tag:hover {
+			background: rgba(243, 128, 32, 0.1) !important;
+			border-color: var(--primary) !important;
+			color: var(--primary) !important;
+		}
+
+		html[data-theme="light"] .theme-toggle {
+			background: rgba(255, 255, 255, 0.8) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+		}
+
+		html[data-theme="light"] .theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.15) !important;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+			background: linear-gradient(135deg, var(--bg) 0%, var(--bg-light) 50%, var(--bg) 100%);
+			background-attachment: fixed;
+			color: var(--text);
+			line-height: 1.6;
+			min-height: 100vh;
+			position: relative;
+			transition: background 0.3s ease, color 0.3s ease;
+		}
+
+		body::before {
+			content: '';
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: 
+				radial-gradient(circle at 20% 50%, rgba(243, 128, 32, 0.1) 0%, transparent 50%),
+				radial-gradient(circle at 80% 80%, rgba(30, 136, 229, 0.1) 0%, transparent 50%);
+			pointer-events: none;
+			z-index: 0;
+			transition: background 0.3s ease;
+		}
+
+		.container {
+			max-width: 1400px;
+			margin: 0 auto;
+			padding: 2rem;
+			position: relative;
+			z-index: 1;
+		}
+
+		header {
+			background: var(--bg-light);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border-bottom: 1px solid var(--border);
+			padding: 1rem 2rem;
+			margin-bottom: 2rem;
+			position: sticky;
+			top: 0;
+			z-index: 100;
+			box-shadow: var(--shadow-md);
+			transition: background 0.3s ease, border-color 0.3s ease;
+		}
+
+		.header-content {
+			max-width: 1400px;
+			margin: 0 auto;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.75rem;
+			flex-wrap: nowrap;
+		}
+
+		.theme-toggle {
+			background: rgba(26, 35, 50, 0.6);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			padding: 0.5rem 0.75rem;
+			cursor: pointer;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			gap: 0;
+			font-size: 1.1rem;
+			color: var(--text);
+			font-weight: 600;
+			white-space: nowrap;
+			flex-shrink: 0;
+			min-width: 44px;
+		}
+
+		.theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.1);
+			border-color: var(--primary);
+			transform: scale(1.05);
+		}
+
+		[data-theme="light"] .theme-toggle {
+			background: rgba(255, 255, 255, 0.8);
+			border: 1px solid rgba(243, 128, 32, 0.3);
+		}
+
+		[data-theme="light"] .theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.15);
+		}
+
+		h1 {
+			font-size: 1.5rem;
+			font-weight: 700;
+			background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 50%, var(--secondary) 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+			letter-spacing: -0.5px;
+			text-shadow: 0 0 30px rgba(243, 128, 32, 0.3);
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+
+		.btn {
+			padding: 0.625rem 1.25rem;
+			border: none;
+			border-radius: 10px;
+			font-size: 0.85rem;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			display: inline-flex;
+			align-items: center;
+			gap: 0.4rem;
+			position: relative;
+			overflow: hidden;
+			white-space: nowrap;
+			flex-shrink: 0;
+		}
+
+		.btn::before {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: 0;
+			height: 0;
+			border-radius: 50%;
+			background: rgba(255, 255, 255, 0.2);
+			transform: translate(-50%, -50%);
+			transition: width 0.6s, height 0.6s;
+		}
+
+		.btn:hover::before {
+			width: 300px;
+			height: 300px;
+		}
+
+		.btn-primary {
+			background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+			color: white;
+			box-shadow: 0 4px 15px rgba(243, 128, 32, 0.3);
+		}
+
+		.btn-primary:hover {
+			background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+			transform: translateY(-2px);
+			box-shadow: 0 6px 20px rgba(243, 128, 32, 0.4);
+		}
+
+		.btn-secondary {
+			background: rgba(26, 35, 50, 0.6);
+			backdrop-filter: blur(10px);
+			color: var(--text);
+			border: 1px solid var(--border);
+		}
+
+		.btn-secondary:hover {
+			background: rgba(26, 35, 50, 0.9);
+			border-color: var(--primary);
+			transform: translateY(-1px);
+			box-shadow: 0 4px 12px rgba(243, 128, 32, 0.2);
+		}
+
+		.pm-analytics-golden {
+			background: linear-gradient(135deg, #F38020 0%, #FF9500 50%, #F38020 100%);
+			background-size: 200% 200%;
+			color: #fff !important;
+			font-weight: 700 !important;
+			border: 2px solid #F38020 !important;
+			box-shadow: 0 0 10px rgba(243, 128, 32, 0.3), 0 0 20px rgba(243, 128, 32, 0.2);
+			animation: cloudflareOrangeShine 4s ease-in-out infinite, cloudflareOrangePulse 3s ease-in-out infinite;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.pm-analytics-golden::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+			animation: cloudflareShimmer 3s infinite;
+		}
+
+		.pm-analytics-golden:hover {
+			background: linear-gradient(135deg, #FF9500 0%, #F38020 50%, #FF9500 100%);
+			background-size: 200% 200%;
+			box-shadow: 0 0 15px rgba(243, 128, 32, 0.5), 0 0 30px rgba(243, 128, 32, 0.3);
+			transform: scale(1.02);
+		}
+
+		@keyframes cloudflareOrangeShine {
+			0%, 100% {
+				background-position: 0% 50%;
+			}
+			50% {
+				background-position: 100% 50%;
+			}
+		}
+
+		@keyframes cloudflareOrangePulse {
+			0%, 100% {
+				box-shadow: 0 0 10px rgba(243, 128, 32, 0.3), 0 0 20px rgba(243, 128, 32, 0.2);
+			}
+			50% {
+				box-shadow: 0 0 15px rgba(243, 128, 32, 0.4), 0 0 25px rgba(243, 128, 32, 0.25);
+			}
+		}
+
+		@keyframes cloudflareShimmer {
+			0% {
+				left: -100%;
+			}
+			100% {
+				left: 100%;
+			}
+		}
+
+		.stats-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+			gap: 1.5rem;
+			margin-bottom: 2.5rem;
+		}
+
+		.stat-card {
+			background: rgba(26, 35, 50, 0.7);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			padding: 2rem;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			position: relative;
+			overflow: hidden;
+		}
+
+		.stat-card::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			height: 4px;
+			background: linear-gradient(90deg, var(--primary), var(--secondary));
+			transform: scaleX(0);
+			transition: transform 0.3s;
+		}
+
+		.stat-card:hover {
+			transform: translateY(-4px);
+			box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4), 0 0 20px rgba(243, 128, 32, 0.1);
+			border-color: var(--border-hover);
+			background: rgba(26, 35, 50, 0.9);
+		}
+
+		.stat-card:hover::before {
+			transform: scaleX(1);
+		}
+
+		.stat-label {
+			font-size: 0.875rem;
+			color: var(--text-muted);
+			margin-bottom: 0.75rem;
+			text-transform: uppercase;
+			letter-spacing: 1px;
+			font-weight: 600;
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.stat-value {
+			font-size: 2.5rem;
+			font-weight: 800;
+			margin-bottom: 0.5rem;
+			background: linear-gradient(135deg, var(--text) 0%, var(--text-muted) 100%);
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+			background-clip: text;
+		}
+
+		.stat-change {
+			font-size: 0.875rem;
+			display: flex;
+			align-items: center;
+			gap: 0.25rem;
+		}
+
+		.stat-change.positive {
+			color: var(--success);
+		}
+
+		.stat-change.negative {
+			color: var(--danger);
+		}
+
+		.filters {
+			display: flex;
+			gap: 1rem;
+			margin-bottom: 2rem;
+			flex-wrap: wrap;
+		}
+
+		.filter-btn {
+			padding: 0.625rem 1.25rem;
+			background: rgba(26, 35, 50, 0.6);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			color: var(--text);
+			cursor: pointer;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			font-size: 0.875rem;
+			font-weight: 500;
+			position: relative;
+			overflow: hidden;
+		}
+
+		.filter-btn::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+			transition: left 0.5s;
+		}
+
+		.filter-btn:hover::before {
+			left: 100%;
+		}
+
+		.filter-btn:hover,
+		.filter-btn.active {
+			background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+			border-color: var(--primary);
+			color: white;
+			transform: translateY(-1px);
+			box-shadow: 0 4px 12px rgba(243, 128, 32, 0.3);
+		}
+
+		.filter-count {
+			background: rgba(255, 255, 255, 0.2);
+			padding: 0.125rem 0.5rem;
+			border-radius: 10px;
+			font-size: 0.75rem;
+			font-weight: 600;
+			margin-left: 0.5rem;
+		}
+
+		.filter-btn.active .filter-count {
+			background: rgba(255, 255, 255, 0.3);
+		}
+
+		.feedback-list {
+			display: flex;
+			flex-direction: column;
+			gap: 1rem;
+		}
+
+		.feedback-card {
+			background: rgba(26, 35, 50, 0.7);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			padding: 2rem;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			position: relative;
+		}
+
+		.feedback-card::after {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			border-radius: 16px;
+			padding: 1px;
+			background: linear-gradient(135deg, var(--primary), var(--secondary));
+			-webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+			-webkit-mask-composite: xor;
+			mask-composite: exclude;
+			opacity: 0;
+			transition: opacity 0.3s;
+		}
+
+		.feedback-card:hover {
+			transform: translateY(-2px);
+			border-color: var(--primary);
+			box-shadow: 0 8px 32px rgba(243, 128, 32, 0.2), 0 0 0 1px rgba(243, 128, 32, 0.1);
+			background: rgba(26, 35, 50, 0.9);
+		}
+
+		.feedback-card:hover::after {
+			opacity: 1;
+		}
+
+		.feedback-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: start;
+			margin-bottom: 1rem;
+		}
+
+		.feedback-meta {
+			display: flex;
+			gap: 1rem;
+			align-items: center;
+			flex-wrap: wrap;
+		}
+
+		.source-badge {
+			padding: 0.375rem 0.875rem;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+			transition: all 0.2s;
+		}
+
+		.source-badge:hover {
+			transform: scale(1.05);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+		}
+
+		.source-support { background: linear-gradient(135deg, #3B82F6, #2563EB); color: white; }
+		.source-github { background: linear-gradient(135deg, #24292E, #1A1E22); color: white; }
+		.source-discord { background: linear-gradient(135deg, #5865F2, #4752C4); color: white; }
+		.source-twitter { background: linear-gradient(135deg, #1DA1F2, #0C8BD9); color: white; }
+		.source-email { background: linear-gradient(135deg, #EA4335, #D33B2C); color: white; }
+		.source-forum { background: linear-gradient(135deg, #10B981, #059669); color: white; }
+
+		.sentiment-badge {
+			padding: 0.375rem 0.875rem;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			font-weight: 700;
+			backdrop-filter: blur(10px);
+			border: 1px solid;
+		}
+
+		.sentiment-positive { 
+			background: rgba(16, 185, 129, 0.15); 
+			color: var(--success); 
+			border-color: rgba(16, 185, 129, 0.3);
+		}
+		.sentiment-neutral { 
+			background: rgba(156, 163, 175, 0.15); 
+			color: var(--text-muted); 
+			border-color: rgba(156, 163, 175, 0.3);
+		}
+		.sentiment-negative { 
+			background: rgba(239, 68, 68, 0.15); 
+			color: var(--danger); 
+			border-color: rgba(239, 68, 68, 0.3);
+		}
+
+		.feedback-title {
+			font-size: 1.125rem;
+			font-weight: 600;
+			margin-bottom: 0.5rem;
+			color: var(--text);
+		}
+
+		.feedback-content {
+			color: var(--text-muted);
+			margin-bottom: 1rem;
+			line-height: 1.6;
+		}
+
+		.feedback-summary {
+			background: linear-gradient(135deg, rgba(20, 27, 45, 0.8), rgba(26, 35, 50, 0.8));
+			backdrop-filter: blur(10px);
+			padding: 1.25rem;
+			border-radius: 12px;
+			margin-bottom: 1rem;
+			border-left: 4px solid var(--primary);
+			box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+			position: relative;
+		}
+
+		.feedback-summary::before {
+			content: '💡';
+			position: absolute;
+			left: -20px;
+			top: 50%;
+			transform: translateY(-50%);
+			background: var(--bg);
+			padding: 0.5rem;
+			border-radius: 50%;
+			font-size: 1.2rem;
+		}
+
+		.feedback-footer {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			flex-wrap: wrap;
+			gap: 1rem;
+		}
+
+		.feedback-tags {
+			display: flex;
+			gap: 0.5rem;
+			flex-wrap: wrap;
+		}
+
+		.tag {
+			padding: 0.375rem 0.875rem;
+			background: rgba(20, 27, 45, 0.6);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			font-size: 0.75rem;
+			color: var(--text-muted);
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		.tag:hover {
+			background: rgba(243, 128, 32, 0.1);
+			border-color: var(--primary);
+			color: var(--primary);
+			transform: translateY(-1px);
+		}
+
+		.urgency-value {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.urgency-bar {
+			width: 100px;
+			height: 6px;
+			background: var(--bg-light);
+			border-radius: 3px;
+			overflow: hidden;
+		}
+
+		.urgency-fill {
+			height: 100%;
+			background: linear-gradient(90deg, var(--success), var(--warning), var(--danger));
+		}
+
+		.loading {
+			text-align: center;
+			padding: 4rem;
+			color: var(--text-muted);
+		}
+
+		.spinner {
+			border: 4px solid rgba(45, 55, 72, 0.3);
+			border-top: 4px solid var(--primary);
+			border-right: 4px solid var(--secondary);
+			border-radius: 50%;
+			width: 50px;
+			height: 50px;
+			animation: spin 1s linear infinite;
+			margin: 0 auto 1.5rem;
+			box-shadow: 0 0 20px rgba(243, 128, 32, 0.3);
+		}
+
+		@keyframes spin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
+		}
+
+		.search-box {
+			background: rgba(26, 35, 50, 0.7);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 1rem 1.25rem;
+			color: var(--text);
+			width: 100%;
+			max-width: 500px;
+			font-size: 0.95rem;
+			transition: all 0.3s;
+		}
+
+		.search-box:focus {
+			outline: none;
+			border-color: var(--primary);
+			box-shadow: 0 0 0 3px rgba(243, 128, 32, 0.1), 0 4px 12px rgba(243, 128, 32, 0.2);
+			background: rgba(26, 35, 50, 0.9);
+		}
+
+		.modal {
+			display: none;
+			position: fixed;
+			top: 0;
+			left: 0;
+			right: 0;
+			bottom: 0;
+			background: rgba(0, 0, 0, 0.85);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			z-index: 1000;
+			align-items: center;
+			justify-content: center;
+			animation: fadeIn 0.3s;
+		}
+
+		.modal.active {
+			display: flex;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; }
+			to { opacity: 1; }
+		}
+
+		.modal-content {
+			background: rgba(26, 35, 50, 0.95);
+			backdrop-filter: blur(20px);
+			-webkit-backdrop-filter: blur(20px);
+			border: 1px solid var(--border);
+			border-radius: 20px;
+			padding: 2.5rem;
+			max-width: 600px;
+			width: 90%;
+			max-height: 85vh;
+			overflow-y: auto;
+			box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+			animation: slideUp 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+		}
+
+		@keyframes slideUp {
+			from {
+				opacity: 0;
+				transform: translateY(20px) scale(0.95);
+			}
+			to {
+				opacity: 1;
+				transform: translateY(0) scale(1);
+			}
+		}
+
+		.modal-header {
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			margin-bottom: 1.5rem;
+		}
+
+		.close-btn {
+			background: none;
+			border: none;
+			color: var(--text-muted);
+			font-size: 1.5rem;
+			cursor: pointer;
+			padding: 0;
+			width: 32px;
+			height: 32px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+		}
+
+		.close-btn:hover {
+			color: var(--text);
+		}
+
+		.form-group {
+			margin-bottom: 1.5rem;
+		}
+
+		.form-label {
+			display: block;
+			margin-bottom: 0.5rem;
+			color: var(--text);
+			font-weight: 500;
+		}
+
+		.form-input,
+		.form-textarea,
+		.form-select {
+			width: 100%;
+			padding: 0.75rem;
+			background: var(--bg-light);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			color: var(--text);
+			font-size: 0.9rem;
+			font-family: inherit;
+		}
+
+		.form-textarea {
+			min-height: 120px;
+			resize: vertical;
+		}
+
+		.form-input:focus,
+		.form-textarea:focus,
+		.form-select:focus {
+			outline: none;
+			border-color: var(--primary);
+		}
+
+		.themes-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+			gap: 1rem;
+			margin-top: 2rem;
+		}
+
+		.theme-card {
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 1rem;
+			text-align: center;
+		}
+
+		.theme-name {
+			font-weight: 600;
+			margin-bottom: 0.5rem;
+		}
+
+		.theme-count {
+			font-size: 1.5rem;
+			color: var(--primary);
+		}
+	</style>
+	</head>
+	<body>
+	<header>
+		<div class="header-content">
+			<h1>🚀 Feedback Analyzer</h1>
+			<div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: nowrap; flex-shrink: 0;">
+				<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle" title="Toggle Light/Dark Mode">
+					<span id="themeIcon">🌙</span>
+				</button>
+				<a href="/ai-agent.html" class="btn btn-secondary" style="text-decoration: none;">🤖 AI Agent</a>
+				<a href="/pm-dashboard.html" class="btn btn-secondary pm-analytics-golden" style="text-decoration: none; position: relative; overflow: hidden;">📊 PM Analytics</a>
+				<button class="btn btn-secondary" onclick="openEmailModal()">📧 Send Summary</button>
+				<button class="btn btn-secondary" onclick="loadStats()">🔄 Refresh</button>
+				<button class="btn btn-primary" onclick="openAddModal()">+ Add</button>
+			</div>
+		</div>
+	</header>
+
+	<div class="container">
+		<div class="stats-grid" id="statsGrid">
+			<div class="stat-card">
+				<div class="stat-label">Total Feedback</div>
+				<div class="stat-value" id="statTotal">-</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Positive Sentiment</div>
+				<div class="stat-value" id="statPositive">-</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Negative Sentiment</div>
+				<div class="stat-value" id="statNegative">-</div>
+			</div>
+			<div class="stat-card">
+				<div class="stat-label">Avg Urgency</div>
+				<div class="stat-value" id="statUrgency">-</div>
+			</div>
+		</div>
+
+		<div style="margin-bottom: 2rem;">
+			<input type="text" class="search-box" id="searchInput" placeholder="🔍 Search feedback by content or title..." oninput="handleSearchInput(event)" onkeypress="handleSearchEnter(event)">
+		</div>
+
+		<div class="filters" id="filters">
+			<button class="filter-btn active" onclick="filterBySource(null)" id="filter-all">All Sources <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('support')" id="filter-support">Support <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('github')" id="filter-github">GitHub <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('discord')" id="filter-discord">Discord <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('twitter')" id="filter-twitter">Twitter <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('email')" id="filter-email">Email <span class="filter-count">-</span></button>
+			<button class="filter-btn" onclick="filterBySource('forum')" id="filter-forum">Forum <span class="filter-count">-</span></button>
+		</div>
+
+		<div id="feedbackList" class="feedback-list">
+			<div class="loading">
+				<div class="spinner"></div>
+				<p>Loading feedback...</p>
+			</div>
+		</div>
+	</div>
+
+	<!-- Add Feedback Modal -->
+	<div class="modal" id="addModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2>Add New Feedback</h2>
+				<button class="close-btn" onclick="closeAddModal()">&times;</button>
+			</div>
+			<form onsubmit="handleAddFeedback(event)">
+				<div class="form-group">
+					<label class="form-label">Source</label>
+					<select class="form-select" id="feedbackSource" required>
+						<option value="">Select source...</option>
+						<option value="support">Support Ticket</option>
+						<option value="github">GitHub Issue</option>
+						<option value="discord">Discord</option>
+						<option value="twitter">Twitter/X</option>
+						<option value="email">Email</option>
+						<option value="forum">Community Forum</option>
+					</select>
+				</div>
+				<div class="form-group">
+					<label class="form-label">Title (optional)</label>
+					<input type="text" class="form-input" id="feedbackTitle">
+				</div>
+				<div class="form-group">
+					<label class="form-label">Content *</label>
+					<textarea class="form-textarea" id="feedbackContent" required placeholder="Enter feedback content..."></textarea>
+				</div>
+				<div class="form-group">
+					<label class="form-label">Author (optional)</label>
+					<input type="text" class="form-input" id="feedbackAuthor">
+				</div>
+				<div class="form-group">
+					<label class="form-label">URL (optional)</label>
+					<input type="url" class="form-input" id="feedbackUrl">
+				</div>
+				<div style="display: flex; gap: 1rem; justify-content: flex-end;">
+					<button type="button" class="btn btn-secondary" onclick="closeAddModal()">Cancel</button>
+					<button type="submit" class="btn btn-primary">Analyze & Add</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+	<!-- Send Email Modal -->
+	<div class="modal" id="emailModal">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h2>📧 Send Daily Summary Report</h2>
+				<button class="close-btn" onclick="closeEmailModal()">&times;</button>
+			</div>
+			<form onsubmit="handleSendEmail(event)">
+				<div class="form-group">
+					<label class="form-label">Recipient Email *</label>
+					<input type="email" class="form-input" id="recipientEmail" required placeholder="recipient@example.com">
+					<small style="color: var(--text-muted); font-size: 0.875rem; margin-top: 0.5rem; display: block;">
+						The email will include today's metrics, urgent issues, and top themes.
+					</small>
+				</div>
+				<div class="form-group">
+					<label class="form-label">Time Range</label>
+					<select class="form-select" id="emailDays">
+						<option value="1">Today Only</option>
+						<option value="7">Last 7 Days</option>
+						<option value="30" selected>Last 30 Days</option>
+						<option value="90">Last 90 Days</option>
+					</select>
+				</div>
+				<div style="background: var(--bg-light); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+					<div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem;">Email will include:</div>
+					<ul style="margin: 0; padding-left: 1.5rem; color: var(--text-muted); font-size: 0.875rem;">
+						<li>Today's feedback count and metrics</li>
+						<li>Happiness Index and CSAT scores</li>
+						<li>Top urgent issues requiring attention</li>
+						<li>Top themes and trends</li>
+						<li>Recommended action items</li>
+					</ul>
+				</div>
+				<div style="display: flex; gap: 1rem; justify-content: flex-end;">
+					<button type="button" class="btn btn-secondary" onclick="closeEmailModal()">Cancel</button>
+					<button type="submit" class="btn btn-primary" id="sendEmailBtn">📧 Send Report</button>
+				</div>
+			</form>
+		</div>
+	</div>
+
+		<script>
+		// Theme Toggle Functionality
+		function initTheme() {
+			const savedTheme = localStorage.getItem('theme') || 'dark';
+			const html = document.documentElement;
+			html.setAttribute('data-theme', savedTheme);
+			updateThemeIcon(savedTheme);
+		}
+
+		function toggleTheme() {
+			const html = document.documentElement;
+			const currentTheme = html.getAttribute('data-theme') || 'dark';
+			const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			
+			html.setAttribute('data-theme', newTheme);
+			localStorage.setItem('theme', newTheme);
+			updateThemeIcon(newTheme);
+		}
+
+		function updateThemeIcon(theme) {
+			const icon = document.getElementById('themeIcon');
+			if (icon) {
+				icon.textContent = theme === 'dark' ? '🌙' : '☀️';
+			}
+		}
+
+		// Initialize theme immediately when script loads
+		initTheme();
+
+		let currentSource = null;
+
+		async function loadStats(bypassCache = false) {
+			try {
+				const url = bypassCache ? '/api/stats?days=365&nocache=true' : '/api/stats?days=365';
+				const response = await fetch(url);
+				const stats = await response.json();
+				
+				document.getElementById('statTotal').textContent = stats.total || 0;
+				document.getElementById('statPositive').textContent = stats.bySentiment?.positive || 0;
+				document.getElementById('statNegative').textContent = stats.bySentiment?.negative || 0;
+				document.getElementById('statUrgency').textContent = stats.avgUrgency ? stats.avgUrgency.toFixed(1) : '-';
+
+				// Update filter button counts
+				const bySource = stats.bySource || {};
+				const totalCount = stats.total || 0;
+				
+				document.getElementById('filter-all').querySelector('.filter-count').textContent = `(${totalCount})`;
+				document.getElementById('filter-support').querySelector('.filter-count').textContent = `(${bySource.support || 0})`;
+				document.getElementById('filter-github').querySelector('.filter-count').textContent = `(${bySource.github || 0})`;
+				document.getElementById('filter-discord').querySelector('.filter-count').textContent = `(${bySource.discord || 0})`;
+				document.getElementById('filter-twitter').querySelector('.filter-count').textContent = `(${bySource.twitter || 0})`;
+				document.getElementById('filter-email').querySelector('.filter-count').textContent = `(${bySource.email || 0})`;
+				document.getElementById('filter-forum').querySelector('.filter-count').textContent = `(${bySource.forum || 0})`;
+			} catch (error) {
+				console.error('Error loading stats:', error);
+			}
+		}
+
+		async function loadFeedback(source = null, bypassCache = false) {
+			const listEl = document.getElementById('feedbackList');
+			listEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Loading feedback...</p></div>';
+
+			try {
+				let url = source ? `/api/feedback?source=${source}` : '/api/feedback';
+				if (bypassCache) {
+					url += (url.includes('?') ? '&' : '?') + 'nocache=true';
+				}
+				const response = await fetch(url);
+				const feedbacks = await response.json();
+
+				if (feedbacks.length === 0) {
+					listEl.innerHTML = '<div class="loading"><p>No feedback found. Add some feedback to get started!</p></div>';
+					return;
+				}
+
+				listEl.innerHTML = feedbacks.map(f => createFeedbackCard(f)).join('');
+			} catch (error) {
+				console.error('Error loading feedback:', error);
+				listEl.innerHTML = '<div class="loading"><p>Error loading feedback. Please try again.</p></div>';
+			}
+		}
+
+		function createFeedbackCard(feedback) {
+			const date = new Date(feedback.created_at);
+			const urgency = feedback.urgency_score || 0;
+			const urgencyPercent = (urgency / 5) * 100;
+
+			return `
+				<div class="feedback-card">
+					<div class="feedback-header">
+						<div class="feedback-meta">
+							<span class="source-badge source-${feedback.source}">${feedback.source}</span>
+							${feedback.sentiment_label ? `<span class="sentiment-badge sentiment-${feedback.sentiment_label}">${feedback.sentiment_label}</span>` : ''}
+							<span style="color: var(--text-muted); font-size: 0.875rem;">${date.toLocaleDateString()}</span>
+						</div>
+					</div>
+					${feedback.title ? `<div class="feedback-title">${escapeHtml(feedback.title)}</div>` : ''}
+					<div class="feedback-content">${escapeHtml(feedback.content)}</div>
+					${feedback.summary ? `<div class="feedback-summary"><strong>AI Summary:</strong> ${escapeHtml(feedback.summary)}</div>` : ''}
+					<div class="feedback-footer">
+						<div class="feedback-tags">
+							${(feedback.themes || []).map(t => `<span class="tag">${escapeHtml(t)}</span>`).join('')}
+						</div>
+						<div class="urgency-value">
+							<span style="font-size: 0.875rem; color: var(--text-muted);">Urgency:</span>
+							<div class="urgency-bar">
+								<div class="urgency-fill" style="width: ${urgencyPercent}%"></div>
+							</div>
+							<span style="font-size: 0.875rem; font-weight: 600;">${urgency}/5</span>
+						</div>
+					</div>
+				</div>
+			`;
+		}
+
+		function escapeHtml(text) {
+			const div = document.createElement('div');
+			div.textContent = text;
+			return div.innerHTML;
+		}
+
+		function filterBySource(source) {
+			currentSource = source;
+			document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+			event.target.classList.add('active');
+			loadFeedback(source);
+		}
+
+		function openAddModal() {
+			document.getElementById('addModal').classList.add('active');
+		}
+
+		function closeAddModal() {
+			document.getElementById('addModal').classList.remove('active');
+		}
+
+		function openEmailModal() {
+			document.getElementById('emailModal').classList.add('active');
+		}
+
+		function closeEmailModal() {
+			document.getElementById('emailModal').classList.remove('active');
+			document.getElementById('recipientEmail').value = '';
+		}
+
+		async function handleSendEmail(event) {
+			event.preventDefault();
+			
+			const email = document.getElementById('recipientEmail').value;
+			const days = parseInt(document.getElementById('emailDays').value);
+			const sendBtn = document.getElementById('sendEmailBtn');
+			
+			if (!email || !email.includes('@')) {
+				alert('Please enter a valid email address');
+				return;
+			}
+
+			sendBtn.disabled = true;
+			sendBtn.textContent = 'Sending...';
+
+			try {
+				const response = await fetch('/api/email/send-report', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ email, days })
+				});
+
+				const data = await response.json();
+
+				if (response.ok && data.success) {
+					// Email sent successfully
+					// Open email preview in new tab
+					if (data.email) {
+						const previewWindow = window.open('', '_blank');
+						if (previewWindow) {
+							previewWindow.document.write(`
+								<!DOCTYPE html>
+								<html>
+								<head>
+									<meta charset="UTF-8">
+									<meta name="viewport" content="width=device-width, initial-scale=1.0">
+									<title>Email Preview - Feedback Report</title>
+									<style>
+										body {
+											font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+											padding: 2rem;
+											background: #f5f5f5;
+											max-width: 800px;
+											margin: 0 auto;
+										}
+										.preview-notice {
+											background: #fff3cd;
+											border: 2px solid #F38020;
+											border-radius: 8px;
+											padding: 1.5rem;
+											margin-bottom: 2rem;
+											text-align: center;
+										}
+										.preview-notice h2 {
+											color: #F38020;
+											margin: 0 0 0.5rem 0;
+											font-size: 1.25rem;
+										}
+										.preview-notice p {
+											color: #856404;
+											margin: 0;
+											font-size: 0.95rem;
+										}
+									</style>
+								</head>
+								<body>
+									<div class="preview-notice">
+										<h2>📧 Email Preview</h2>
+										<p>In case you have difficulty receiving the email, this is how the email content looks like:</p>
+									</div>
+									${data.email.html}
+								</body>
+								</html>
+							`);
+							previewWindow.document.close();
+						}
+					}
+					
+					alert(`The email is sent to the : ${email}\n\nPlease check in your spam Inbox, the email could be delayed by 2-3 minutes, please check once again after 5 minutes`);
+					closeEmailModal();
+				} else if (data.email) {
+					// Email generation succeeded but sending failed - show preview
+					const errorMsg = data.message || data.error || 'Email sending failed';
+					const details = data.details ? `\n\nDetails: ${JSON.stringify(data.details).substring(0, 200)}` : '';
+					
+					// Open email preview in new window
+					const emailWindow = window.open('', '_blank');
+					if (emailWindow) {
+						emailWindow.document.write(data.email.html);
+						emailWindow.document.close();
+					}
+					
+					alert(`⚠️ ${errorMsg}${details}\n\nTo: ${email}\n\nA preview has been opened in a new window.\n\nNote: ${data.note || 'Check Resend configuration.'}`);
+					closeEmailModal();
+				} else {
+					// Complete failure
+					const errorMsg = data.message || data.error || 'Failed to generate email report';
+					const details = data.details ? `\n\nDetails: ${JSON.stringify(data.details).substring(0, 200)}` : '';
+					alert(`❌ Error: ${errorMsg}${details}`);
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error sending email. Please try again.');
+			} finally {
+				sendBtn.disabled = false;
+				sendBtn.textContent = '📧 Send Report';
+			}
+		}
+
+		async function handleAddFeedback(event) {
+			event.preventDefault();
+			
+			const feedback = {
+				source: document.getElementById('feedbackSource').value,
+				title: document.getElementById('feedbackTitle').value,
+				content: document.getElementById('feedbackContent').value,
+				author: document.getElementById('feedbackAuthor').value,
+				url: document.getElementById('feedbackUrl').value
+			};
+
+			try {
+				const response = await fetch('/api/feedback', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(feedback)
+				});
+
+				if (response.ok) {
+					closeAddModal();
+					// Bypass cache to show the newly added feedback immediately
+					loadFeedback(currentSource, true);
+					loadStats(true);
+					// Reset form
+					document.getElementById('addModal').querySelector('form').reset();
+				} else {
+					alert('Error adding feedback. Please try again.');
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error adding feedback. Please try again.');
+			}
+		}
+
+		let searchTimeout = null;
+		let isSearching = false;
+
+		function handleSearchInput(event) {
+			const query = event.target.value.trim();
+			const listEl = document.getElementById('feedbackList');
+
+			// Clear previous timeout
+			if (searchTimeout) {
+				clearTimeout(searchTimeout);
+			}
+
+			// If search is empty, load all feedback
+			if (query.length === 0) {
+				loadFeedback(currentSource);
+				return;
+			}
+
+			// Debounce search - wait 300ms after user stops typing
+			searchTimeout = setTimeout(async () => {
+				if (isSearching) return;
+				isSearching = true;
+
+				listEl.innerHTML = '<div class="loading"><div class="spinner"></div><p>Searching...</p></div>';
+
+				try {
+					const response = await fetch('/api/feedback/search', {
+						method: 'POST',
+						headers: { 'Content-Type': 'application/json' },
+						body: JSON.stringify({ query, limit: 50 })
+					});
+
+					if (!response.ok) {
+						throw new Error('Search failed');
+					}
+
+					const results = await response.json();
+					
+					if (results.length === 0) {
+						listEl.innerHTML = `
+							<div class="loading" style="padding: 3rem;">
+								<p style="font-size: 1.1rem; color: var(--text-muted);">🔍 No issues found</p>
+								<p style="font-size: 0.9rem; color: var(--text-muted); margin-top: 0.5rem;">Try a different search term</p>
+							</div>
+						`;
+					} else {
+						listEl.innerHTML = results.map(f => createFeedbackCard(f)).join('');
+					}
+				} catch (error) {
+					console.error('Error searching:', error);
+					listEl.innerHTML = '<div class="loading"><p style="color: var(--danger);">Error searching. Please try again.</p></div>';
+				} finally {
+					isSearching = false;
+				}
+			}, 300);
+		}
+
+		function handleSearchEnter(event) {
+			// Allow Enter key to trigger search immediately
+			if (event.key === 'Enter') {
+				if (searchTimeout) {
+					clearTimeout(searchTimeout);
+				}
+				handleSearchInput(event);
+			}
+		}
+
+		// Initialize
+		loadStats();
+		loadFeedback();
+
+		// Add button to generate mock data
+		document.querySelector('.header-content').innerHTML += '<button class="btn btn-secondary" onclick="generateMockData()" style="margin-left: 1rem;">Generate Mock Data</button>';
+
+		async function generateMockData() {
+			if (!confirm('Generate 5 mock feedback entries with AI analysis?')) return;
+			
+			try {
+				const response = await fetch('/api/feedback/mock', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ count: 5 })
+				});
+
+				if (response.ok) {
+					// Bypass cache to show the newly generated feedback immediately
+					loadFeedback(currentSource, true);
+					loadStats(true);
+					alert('Mock data generated successfully!');
+				}
+			} catch (error) {
+				console.error('Error:', error);
+				alert('Error generating mock data.');
+			}
+		}
+		</script>
+	</body>
+</html>

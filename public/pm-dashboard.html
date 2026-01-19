@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>PM Analytics Dashboard - Feedback Analyzer</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		:root {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #0A0E27;
+			--bg-light: #141B2D;
+			--bg-card: #1A2332;
+			--text: #E8EAED;
+			--text-muted: #9AA0A6;
+			--border: #2D3748;
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+		}
+
+		[data-theme="light"] {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #FFFFFF;
+			--bg-light: #F8F9FA;
+			--bg-card: rgba(255, 255, 255, 0.9);
+			--text: #1A1A1A;
+			--text-muted: #6B7280;
+			--border: rgba(243, 128, 32, 0.2);
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+		}
+
+		html[data-theme="light"] body {
+			background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 50%, #FFFFFF 100%) !important;
+		}
+
+		html[data-theme="light"] header {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border-bottom: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .tab-content,
+		html[data-theme="light"] .tab,
+		html[data-theme="light"] .nav-link {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		.theme-toggle {
+			background: rgba(26, 35, 50, 0.6);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			padding: 0.5rem 0.75rem;
+			cursor: pointer;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.1rem;
+			color: var(--text);
+			font-weight: 600;
+			white-space: nowrap;
+			flex-shrink: 0;
+			min-width: 44px;
+		}
+
+		.theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.1);
+			border-color: var(--primary);
+			transform: scale(1.05);
+		}
+
+		html[data-theme="light"] .theme-toggle {
+			background: rgba(255, 255, 255, 0.8) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+		}
+
+		html[data-theme="light"] .theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.15) !important;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			line-height: 1.6;
+		}
+
+		header {
+			background: var(--bg-light);
+			padding: 1.5rem 2rem;
+			border-bottom: 1px solid var(--border);
+			margin-bottom: 2rem;
+		}
+
+		.header-content {
+			max-width: 1600px;
+			margin: 0 auto;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.75rem;
+			flex-wrap: nowrap;
+		}
+
+		.nav-links {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
+			flex-wrap: nowrap;
+		}
+
+		h1 {
+			font-size: 1.75rem;
+			font-weight: 600;
+			background: linear-gradient(135deg, var(--primary), var(--secondary));
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.nav-links {
+			display: flex;
+			gap: 1rem;
+		}
+
+		.nav-link {
+			padding: 0.5rem 1rem;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			color: var(--text);
+			text-decoration: none;
+			transition: all 0.2s;
+		}
+
+		.nav-link:hover {
+			background: var(--primary);
+			border-color: var(--primary);
+			color: white;
+		}
+
+		.nav-link.golden {
+			background: linear-gradient(135deg, #F38020 0%, #FF9500 50%, #F38020 100%);
+			background-size: 200% 200%;
+			color: #fff !important;
+			font-weight: 700 !important;
+			border: 2px solid #F38020 !important;
+			box-shadow: 0 0 10px rgba(243, 128, 32, 0.3), 0 0 20px rgba(243, 128, 32, 0.2);
+			position: relative;
+			overflow: hidden;
+			animation: cloudflareOrangeShine 4s ease-in-out infinite, cloudflareOrangePulse 3s ease-in-out infinite;
+		}
+
+		.nav-link.golden::before {
+			content: '';
+			position: absolute;
+			top: 0;
+			left: -100%;
+			width: 100%;
+			height: 100%;
+			background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+			animation: cloudflareShimmer 3s infinite;
+		}
+
+		.nav-link.golden:hover {
+			background: linear-gradient(135deg, #FF9500 0%, #F38020 50%, #FF9500 100%);
+			background-size: 200% 200%;
+			box-shadow: 0 0 15px rgba(243, 128, 32, 0.5), 0 0 30px rgba(243, 128, 32, 0.3);
+			transform: scale(1.02);
+		}
+
+		@keyframes cloudflareOrangeShine {
+			0%, 100% {
+				background-position: 0% 50%;
+			}
+			50% {
+				background-position: 100% 50%;
+			}
+		}
+
+		@keyframes cloudflareOrangePulse {
+			0%, 100% {
+				box-shadow: 0 0 10px rgba(243, 128, 32, 0.3), 0 0 20px rgba(243, 128, 32, 0.2);
+			}
+			50% {
+				box-shadow: 0 0 15px rgba(243, 128, 32, 0.4), 0 0 25px rgba(243, 128, 32, 0.25);
+			}
+		}
+
+		@keyframes cloudflareShimmer {
+			0% {
+				left: -100%;
+			}
+			100% {
+				left: 100%;
+			}
+		}
+
+		.container {
+			max-width: 1600px;
+			margin: 0 auto;
+			padding: 2rem;
+		}
+
+		.tabs {
+			display: flex;
+			gap: 0.5rem;
+			margin-bottom: 2rem;
+			border-bottom: 2px solid var(--border);
+			flex-wrap: wrap;
+		}
+
+		.tab {
+			padding: 1rem 1.5rem;
+			background: none;
+			border: none;
+			border-bottom: 3px solid transparent;
+			color: var(--text-muted);
+			cursor: pointer;
+			font-size: 0.95rem;
+			font-weight: 500;
+			transition: all 0.2s;
+		}
+
+		.tab:hover {
+			color: var(--text);
+			background: var(--bg-light);
+		}
+
+		.tab.active {
+			color: var(--primary);
+			border-bottom-color: var(--primary);
+		}
+
+		.tab-content {
+			display: none;
+		}
+
+		.tab-content.active {
+			display: block;
+		}
+
+		.metrics-grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+			gap: 1.5rem;
+			margin-bottom: 2rem;
+		}
+
+		.metric-card {
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 1.5rem;
+			transition: transform 0.2s, box-shadow 0.2s;
+		}
+
+		.metric-card:hover {
+			transform: translateY(-2px);
+			box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+		}
+
+		.metric-label {
+			font-size: 0.875rem;
+			color: var(--text-muted);
+			margin-bottom: 0.5rem;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.metric-value {
+			font-size: 2.5rem;
+			font-weight: 700;
+			margin-bottom: 0.5rem;
+		}
+
+		.metric-value.high { color: var(--success); }
+		.metric-value.medium { color: var(--warning); }
+		.metric-value.low { color: var(--danger); }
+
+		.metric-change {
+			font-size: 0.875rem;
+			display: flex;
+			align-items: center;
+			gap: 0.25rem;
+		}
+
+		.metric-change.positive { color: var(--success); }
+		.metric-change.negative { color: var(--danger); }
+
+		.chart-container {
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			padding: 1.5rem;
+			margin-bottom: 2rem;
+		}
+
+		.chart-title {
+			font-size: 1.25rem;
+			font-weight: 600;
+			margin-bottom: 1rem;
+		}
+
+		.priority-matrix {
+			display: grid;
+			grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+			gap: 1rem;
+		}
+
+		.priority-item {
+			background: var(--bg-light);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			padding: 1rem;
+			transition: all 0.2s;
+		}
+
+		.priority-item:hover {
+			border-color: var(--primary);
+			box-shadow: 0 4px 12px rgba(243, 128, 32, 0.1);
+		}
+
+		.priority-badge {
+			display: inline-block;
+			padding: 0.25rem 0.75rem;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			font-weight: 600;
+			margin-bottom: 0.5rem;
+		}
+
+		.priority-badge.high { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+		.priority-badge.medium { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+		.priority-badge.low { background: rgba(156, 163, 175, 0.2); color: var(--text-muted); }
+
+		.action-item {
+			background: var(--bg-light);
+			border-left: 4px solid var(--border);
+			border-radius: 8px;
+			padding: 1rem;
+			margin-bottom: 1rem;
+			transition: all 0.2s;
+		}
+
+		.action-item.high { border-left-color: var(--danger); }
+		.action-item.medium { border-left-color: var(--warning); }
+		.action-item.low { border-left-color: var(--text-muted); }
+
+		.action-item:hover {
+			background: var(--bg-card);
+			transform: translateX(4px);
+		}
+
+		.table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+
+		.table th,
+		.table td {
+			padding: 0.75rem;
+			text-align: left;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.table th {
+			background: var(--bg-light);
+			font-weight: 600;
+			color: var(--text-muted);
+			text-transform: uppercase;
+			font-size: 0.75rem;
+			letter-spacing: 0.5px;
+		}
+
+		.table tr:hover {
+			background: var(--bg-light);
+		}
+
+		.loading {
+			text-align: center;
+			padding: 3rem;
+			color: var(--text-muted);
+		}
+
+		.spinner {
+			border: 3px solid var(--border);
+			border-top: 3px solid var(--primary);
+			border-radius: 50%;
+			width: 40px;
+			height: 40px;
+			animation: spin 1s linear infinite;
+			margin: 0 auto 1rem;
+		}
+
+		@keyframes spin {
+			0% { transform: rotate(0deg); }
+			100% { transform: rotate(360deg); }
+		}
+
+		.btn {
+			padding: 0.75rem 1.5rem;
+			border: none;
+			border-radius: 8px;
+			font-size: 0.9rem;
+			font-weight: 500;
+			cursor: pointer;
+			transition: all 0.2s;
+			display: inline-flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+
+		.btn-primary {
+			background: var(--primary);
+			color: white;
+		}
+
+		.btn-primary:hover {
+			background: var(--primary-dark);
+		}
+
+		.time-filter {
+			display: flex;
+			gap: 0.5rem;
+			margin-bottom: 1rem;
+		}
+
+		.time-btn {
+			padding: 0.5rem 1rem;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			color: var(--text);
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+
+		.time-btn:hover,
+		.time-btn.active {
+			background: var(--primary);
+			border-color: var(--primary);
+			color: white;
+		}
+
+		.cohort-bar {
+			display: flex;
+			align-items: center;
+			gap: 1rem;
+			margin-bottom: 1rem;
+			padding: 1rem;
+			background: var(--bg-light);
+			border-radius: 8px;
+		}
+
+		.cohort-label {
+			min-width: 150px;
+			font-weight: 600;
+		}
+
+		.cohort-visual {
+			flex: 1;
+			display: flex;
+			gap: 0.25rem;
+			height: 30px;
+		}
+
+		.cohort-segment {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			color: white;
+			font-size: 0.75rem;
+			font-weight: 600;
+		}
+
+		.cohort-new { background: var(--info); }
+		.cohort-repeat { background: var(--success); }
+
+		.trend-indicator {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.25rem;
+			padding: 0.25rem 0.5rem;
+			border-radius: 4px;
+			font-size: 0.75rem;
+			font-weight: 600;
+		}
+
+		.trend-indicator.up { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+		.trend-indicator.down { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+		.trend-indicator.stable { background: rgba(156, 163, 175, 0.2); color: var(--text-muted); }
+	</style>
+</head>
+<body>
+	<header>
+		<div class="header-content">
+			<h1>📊 PM Analytics Dashboard</h1>
+			<div class="nav-links">
+				<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle" title="Toggle Light/Dark Mode">
+					<span id="themeIcon">🌙</span>
+				</button>
+				<a href="/" class="nav-link golden">← Back to Dashboard</a>
+				<button class="btn btn-primary" onclick="refreshMetrics()">🔄 Refresh</button>
+			</div>
+		</div>
+	</header>
+
+	<div class="container">
+		<div class="time-filter">
+			<button class="time-btn active" onclick="setTimeRange(7)">7 Days</button>
+			<button class="time-btn" onclick="setTimeRange(30)">30 Days</button>
+			<button class="time-btn" onclick="setTimeRange(90)">90 Days</button>
+			<button class="time-btn" onclick="setTimeRange(365)">All Time</button>
+		</div>
+
+		<div id="loading" class="loading">
+			<div class="spinner"></div>
+			<p>Loading PM metrics...</p>
+		</div>
+
+		<div id="dashboard" style="display: none;">
+			<div class="tabs">
+				<button class="tab active" onclick="showTab('overview')">📈 Overview</button>
+				<button class="tab" onclick="showTab('cohorts')">👥 Retention Cohorts</button>
+				<button class="tab" onclick="showTab('trends')">📉 Trends</button>
+				<button class="tab" onclick="showTab('priority')">🎯 Priority Matrix</button>
+				<button class="tab" onclick="showTab('velocity')">⚡ Velocity</button>
+				<button class="tab" onclick="showTab('sources')">📊 Source Performance</button>
+				<button class="tab" onclick="showTab('actions')">✅ Action Items</button>
+			</div>
+
+			<!-- Overview Tab -->
+			<div id="tab-overview" class="tab-content active">
+				<div class="metrics-grid">
+					<div class="metric-card">
+						<div class="metric-label">Happiness Index</div>
+						<div class="metric-value" id="happiness-index">-</div>
+						<div class="metric-change">Customer satisfaction score</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">CSAT Score</div>
+						<div class="metric-value" id="csat-score">-</div>
+						<div class="metric-change">Customer Satisfaction</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">NPS Score</div>
+						<div class="metric-value" id="nps-score">-</div>
+						<div class="metric-change">Net Promoter Score</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">Feedback Velocity</div>
+						<div class="metric-value" id="velocity-daily">-</div>
+						<div class="metric-change" id="velocity-trend">-</div>
+					</div>
+				</div>
+
+				<div class="chart-container">
+					<div class="chart-title">Source Performance Overview</div>
+					<div id="source-performance-chart"></div>
+				</div>
+			</div>
+
+			<!-- Retention Cohorts Tab -->
+			<div id="tab-cohorts" class="tab-content">
+				<div class="chart-container">
+					<div class="chart-title">Retention Cohorts</div>
+					<div id="cohorts-container"></div>
+				</div>
+			</div>
+
+			<!-- Trends Tab -->
+			<div id="tab-trends" class="tab-content">
+				<div class="chart-container">
+					<div class="chart-title">Sentiment Trends</div>
+					<div id="sentiment-trend-chart"></div>
+				</div>
+				<div class="chart-container">
+					<div class="chart-title">Volume Trends</div>
+					<div id="volume-trend-chart"></div>
+				</div>
+				<div class="chart-container">
+					<div class="chart-title">Theme Trends</div>
+					<div id="theme-trends-container"></div>
+				</div>
+			</div>
+
+			<!-- Priority Matrix Tab -->
+			<div id="tab-priority" class="tab-content">
+				<div class="chart-container">
+					<div class="chart-title">Priority Matrix (Urgency vs Value)</div>
+					<div class="priority-matrix" id="priority-matrix"></div>
+				</div>
+			</div>
+
+			<!-- Velocity Tab -->
+			<div id="tab-velocity" class="tab-content">
+				<div class="metrics-grid">
+					<div class="metric-card">
+						<div class="metric-label">Daily Velocity</div>
+						<div class="metric-value" id="velocity-daily-detail">-</div>
+						<div class="metric-change">Feedback per day</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">Weekly Velocity</div>
+						<div class="metric-value" id="velocity-weekly-detail">-</div>
+						<div class="metric-change">Feedback per week</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">Monthly Velocity</div>
+						<div class="metric-value" id="velocity-monthly-detail">-</div>
+						<div class="metric-change">Feedback per month</div>
+					</div>
+					<div class="metric-card">
+						<div class="metric-label">Trend</div>
+						<div class="metric-value" id="velocity-trend-detail">-</div>
+						<div class="metric-change">Growth direction</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Source Performance Tab -->
+			<div id="tab-sources" class="tab-content">
+				<div class="chart-container">
+					<div class="chart-title">Source Performance Comparison</div>
+					<table class="table">
+						<thead>
+							<tr>
+								<th>Source</th>
+								<th>Volume</th>
+								<th>Happiness Score</th>
+								<th>Avg Sentiment</th>
+								<th>Avg Urgency</th>
+							</tr>
+						</thead>
+						<tbody id="source-performance-table"></tbody>
+					</table>
+				</div>
+			</div>
+
+			<!-- Action Items Tab -->
+			<div id="tab-actions" class="tab-content">
+				<div class="chart-container">
+					<div class="chart-title">Recommended Action Items</div>
+					<div id="action-items-container"></div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// Theme Toggle Functionality
+		function initTheme() {
+			const savedTheme = localStorage.getItem('theme') || 'dark';
+			document.documentElement.setAttribute('data-theme', savedTheme);
+			updateThemeIcon(savedTheme);
+		}
+
+		function toggleTheme() {
+			const html = document.documentElement;
+			const currentTheme = html.getAttribute('data-theme') || 'dark';
+			const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			
+			html.setAttribute('data-theme', newTheme);
+			localStorage.setItem('theme', newTheme);
+			updateThemeIcon(newTheme);
+		}
+
+		function updateThemeIcon(theme) {
+			const icon = document.getElementById('themeIcon');
+			if (icon) {
+				icon.textContent = theme === 'dark' ? '🌙' : '☀️';
+			}
+		}
+
+		// Initialize theme immediately when script loads
+		initTheme();
+
+		let currentTimeRange = 30;
+		let metricsData = null;
+
+		async function loadMetrics() {
+			document.getElementById('loading').style.display = 'block';
+			document.getElementById('dashboard').style.display = 'none';
+
+			try {
+				const response = await fetch(`/api/pm-metrics?days=${currentTimeRange}&nocache=true`);
+				metricsData = await response.json();
+
+				renderOverview();
+				renderCohorts();
+				renderTrends();
+				renderPriorityMatrix();
+				renderVelocity();
+				renderSourcePerformance();
+				renderActionItems();
+
+				document.getElementById('loading').style.display = 'none';
+				document.getElementById('dashboard').style.display = 'block';
+			} catch (error) {
+				console.error('Error loading metrics:', error);
+				document.getElementById('loading').innerHTML = '<p>Error loading metrics. Please try again.</p>';
+			}
+		}
+
+		function setTimeRange(days) {
+			currentTimeRange = days;
+			document.querySelectorAll('.time-btn').forEach(btn => btn.classList.remove('active'));
+			event.target.classList.add('active');
+			loadMetrics();
+		}
+
+		function showTab(tabName) {
+			document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+			document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+			event.target.classList.add('active');
+			document.getElementById(`tab-${tabName}`).classList.add('active');
+		}
+
+		function refreshMetrics() {
+			loadMetrics();
+		}
+
+		function renderOverview() {
+			if (!metricsData) return;
+
+			const hi = metricsData.happinessIndex;
+			document.getElementById('happiness-index').textContent = hi;
+			document.getElementById('happiness-index').className = `metric-value ${hi >= 70 ? 'high' : hi >= 50 ? 'medium' : 'low'}`;
+
+			document.getElementById('csat-score').textContent = metricsData.csatScore + '%';
+			document.getElementById('csat-score').className = `metric-value ${metricsData.csatScore >= 70 ? 'high' : metricsData.csatScore >= 50 ? 'medium' : 'low'}`;
+
+			document.getElementById('nps-score').textContent = metricsData.npsScore;
+			document.getElementById('nps-score').className = `metric-value ${metricsData.npsScore >= 50 ? 'high' : metricsData.npsScore >= 0 ? 'medium' : 'low'}`;
+
+			document.getElementById('velocity-daily').textContent = metricsData.velocity.daily;
+			const trendClass = metricsData.velocity.trend === 'increasing' ? 'positive' : metricsData.velocity.trend === 'decreasing' ? 'negative' : '';
+			document.getElementById('velocity-trend').textContent = `Trend: ${metricsData.velocity.trend}`;
+			document.getElementById('velocity-trend').className = `metric-change ${trendClass}`;
+
+			// Source performance chart
+			const chartHtml = metricsData.sourcePerformance.map(s => `
+				<div style="margin-bottom: 1rem; padding: 1rem; background: var(--bg-light); border-radius: 8px;">
+					<div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+						<span style="font-weight: 600; text-transform: capitalize;">${s.source}</span>
+						<span>${s.volume} feedback</span>
+					</div>
+					<div style="display: flex; gap: 1rem; font-size: 0.875rem;">
+						<span>Happiness: <strong>${s.happinessScore}</strong></span>
+						<span>Sentiment: <strong>${s.sentiment.toFixed(2)}</strong></span>
+						<span>Urgency: <strong>${s.avgUrgency.toFixed(1)}</strong></span>
+					</div>
+				</div>
+			`).join('');
+			document.getElementById('source-performance-chart').innerHTML = chartHtml;
+		}
+
+		function renderCohorts() {
+			if (!metricsData || !metricsData.retentionCohorts) return;
+
+			const html = metricsData.retentionCohorts.map(cohort => {
+				const total = cohort.newFeedback + cohort.repeatFeedback;
+				const newPercent = total > 0 ? (cohort.newFeedback / total) * 100 : 0;
+				const repeatPercent = total > 0 ? (cohort.repeatFeedback / total) * 100 : 0;
+
+				return `
+					<div class="cohort-bar">
+						<div class="cohort-label">${cohort.period}</div>
+						<div class="cohort-visual">
+							${cohort.newFeedback > 0 ? `<div class="cohort-segment cohort-new" style="width: ${newPercent}%">${cohort.newFeedback} New</div>` : ''}
+							${cohort.repeatFeedback > 0 ? `<div class="cohort-segment cohort-repeat" style="width: ${repeatPercent}%">${cohort.repeatFeedback} Repeat</div>` : ''}
+						</div>
+						<div style="min-width: 100px; text-align: right;">
+							<strong>${cohort.retentionRate}%</strong> retention
+						</div>
+					</div>
+				`;
+			}).join('');
+
+			document.getElementById('cohorts-container').innerHTML = html || '<p>No cohort data available</p>';
+		}
+
+		function renderTrends() {
+			if (!metricsData || !metricsData.trends) return;
+
+			// Sentiment trends
+			const sentimentHtml = metricsData.trends.sentiment.map(t => `
+				<div style="margin-bottom: 0.5rem; padding: 0.75rem; background: var(--bg-light); border-radius: 6px; display: flex; justify-content: space-between;">
+					<span>${new Date(t.date).toLocaleDateString()}</span>
+					<div style="display: flex; gap: 1rem;">
+						<span style="color: var(--success);">+${t.positive}</span>
+						<span style="color: var(--text-muted);">${t.neutral}</span>
+						<span style="color: var(--danger);">-${t.negative}</span>
+					</div>
+				</div>
+			`).join('');
+			document.getElementById('sentiment-trend-chart').innerHTML = sentimentHtml || '<p>No sentiment trend data</p>';
+
+			// Volume trends
+			const volumeHtml = metricsData.trends.volume.map(t => `
+				<div style="margin-bottom: 0.5rem; padding: 0.75rem; background: var(--bg-light); border-radius: 6px; display: flex; justify-content: space-between;">
+					<span>${new Date(t.date).toLocaleDateString()}</span>
+					<strong>${t.count} feedback</strong>
+				</div>
+			`).join('');
+			document.getElementById('volume-trend-chart').innerHTML = volumeHtml || '<p>No volume trend data</p>';
+
+			// Theme trends
+			const themeHtml = metricsData.trends.themes.map(t => `
+				<div style="margin-bottom: 0.5rem; padding: 0.75rem; background: var(--bg-light); border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+					<span style="font-weight: 600; text-transform: capitalize;">${t.theme}</span>
+					<span class="trend-indicator ${t.trend}">
+						${t.trend === 'up' ? '↑' : t.trend === 'down' ? '↓' : '→'} ${Math.abs(t.change)}%
+					</span>
+				</div>
+			`).join('');
+			document.getElementById('theme-trends-container').innerHTML = themeHtml || '<p>No theme trend data</p>';
+		}
+
+		function renderPriorityMatrix() {
+			if (!metricsData || !metricsData.priorityMatrix) return;
+
+			const html = metricsData.priorityMatrix.map(item => {
+				const priority = item.urgency >= 4 && item.value >= 4 ? 'high' : item.urgency >= 3 && item.value >= 3 ? 'medium' : 'low';
+				return `
+					<div class="priority-item">
+						<span class="priority-badge ${priority}">${priority.toUpperCase()}</span>
+						<div style="font-weight: 600; margin-bottom: 0.5rem;">${escapeHtml(item.title)}</div>
+						<div style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+							Theme: ${item.theme} | Sentiment: ${item.sentiment}
+						</div>
+						<div style="display: flex; gap: 1rem; font-size: 0.875rem;">
+							<span>Urgency: <strong>${item.urgency}/5</strong></span>
+							<span>Value: <strong>${item.value}/5</strong></span>
+						</div>
+					</div>
+				`;
+			}).join('');
+
+			document.getElementById('priority-matrix').innerHTML = html || '<p>No priority items</p>';
+		}
+
+		function renderVelocity() {
+			if (!metricsData || !metricsData.velocity) return;
+
+			document.getElementById('velocity-daily-detail').textContent = metricsData.velocity.daily;
+			document.getElementById('velocity-weekly-detail').textContent = metricsData.velocity.weekly;
+			document.getElementById('velocity-monthly-detail').textContent = metricsData.velocity.monthly;
+			
+			const trendText = metricsData.velocity.trend === 'increasing' ? '📈 Increasing' : 
+			                 metricsData.velocity.trend === 'decreasing' ? '📉 Decreasing' : '➡️ Stable';
+			document.getElementById('velocity-trend-detail').textContent = trendText;
+		}
+
+		function renderSourcePerformance() {
+			if (!metricsData || !metricsData.sourcePerformance) return;
+
+			const html = metricsData.sourcePerformance.map(s => `
+				<tr>
+					<td style="text-transform: capitalize; font-weight: 600;">${s.source}</td>
+					<td>${s.volume}</td>
+					<td><strong>${s.happinessScore}</strong></td>
+					<td>${s.sentiment.toFixed(2)}</td>
+					<td>${s.avgUrgency.toFixed(1)}</td>
+				</tr>
+			`).join('');
+
+			document.getElementById('source-performance-table').innerHTML = html || '<tr><td colspan="5">No data</td></tr>';
+		}
+
+		function renderActionItems() {
+			if (!metricsData || !metricsData.actionItems) return;
+
+			const html = metricsData.actionItems.map(item => `
+				<div class="action-item ${item.priority}">
+					<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+						<div>
+							<span class="priority-badge ${item.priority}">${item.priority.toUpperCase()}</span>
+							<span style="font-weight: 600; margin-left: 0.5rem; text-transform: capitalize;">${item.theme}</span>
+						</div>
+						<span style="color: var(--text-muted);">${item.count} feedback</span>
+					</div>
+					<div style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 0.5rem;">
+						Avg Urgency: ${item.avgUrgency}/5
+					</div>
+					<div style="background: var(--bg-card); padding: 0.75rem; border-radius: 6px; font-size: 0.9rem;">
+						💡 ${item.recommendation}
+					</div>
+				</div>
+			`).join('');
+
+			document.getElementById('action-items-container').innerHTML = html || '<p>No action items</p>';
+		}
+
+		function escapeHtml(text) {
+			const div = document.createElement('div');
+			div.textContent = text;
+			return div.innerHTML;
+		}
+
+		// Initialize
+		loadMetrics();
+	</script>
+</body>
+</html>
+

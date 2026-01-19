@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>AI Agent - Feedback Analyzer</title>
+	<style>
+		* {
+			margin: 0;
+			padding: 0;
+			box-sizing: border-box;
+		}
+
+		:root {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #0A0E27;
+			--bg-light: #141B2D;
+			--bg-card: #1A2332;
+			--text: #E8EAED;
+			--text-muted: #9AA0A6;
+			--border: #2D3748;
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+		}
+
+		[data-theme="light"] {
+			--primary: #F38020;
+			--primary-dark: #E8700A;
+			--primary-light: #FFA64D;
+			--secondary: #1E88E5;
+			--bg: #FFFFFF;
+			--bg-light: #F8F9FA;
+			--bg-card: rgba(255, 255, 255, 0.9);
+			--text: #1A1A1A;
+			--text-muted: #6B7280;
+			--border: rgba(243, 128, 32, 0.2);
+			--success: #10B981;
+			--warning: #F59E0B;
+			--danger: #EF4444;
+			--info: #3B82F6;
+		}
+
+		html[data-theme="light"] body {
+			background: linear-gradient(135deg, #FFFFFF 0%, #F8F9FA 50%, #FFFFFF 100%) !important;
+		}
+
+		html[data-theme="light"] header {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border-bottom: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .chat-container,
+		html[data-theme="light"] .chat-input,
+		html[data-theme="light"] .nav-link {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		html[data-theme="light"] .message.agent {
+			background: rgba(255, 255, 255, 0.9) !important;
+			border: 1px solid rgba(243, 128, 32, 0.2) !important;
+		}
+
+		.theme-toggle {
+			background: rgba(26, 35, 50, 0.6);
+			backdrop-filter: blur(10px);
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			padding: 0.5rem 0.75rem;
+			cursor: pointer;
+			transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.1rem;
+			color: var(--text);
+			font-weight: 600;
+			white-space: nowrap;
+			flex-shrink: 0;
+			min-width: 44px;
+		}
+
+		.theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.1);
+			border-color: var(--primary);
+			transform: scale(1.05);
+		}
+
+		html[data-theme="light"] .theme-toggle {
+			background: rgba(255, 255, 255, 0.8) !important;
+			border: 1px solid rgba(243, 128, 32, 0.3) !important;
+		}
+
+		html[data-theme="light"] .theme-toggle:hover {
+			background: rgba(243, 128, 32, 0.15) !important;
+		}
+
+		body {
+			font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+			background: var(--bg);
+			color: var(--text);
+			line-height: 1.6;
+			height: 100vh;
+			display: flex;
+			flex-direction: column;
+		}
+
+		header {
+			background: var(--bg-light);
+			padding: 1.5rem 2rem;
+			border-bottom: 1px solid var(--border);
+		}
+
+		.header-content {
+			max-width: 1400px;
+			margin: 0 auto;
+			display: flex;
+			justify-content: space-between;
+			align-items: center;
+			gap: 0.75rem;
+			flex-wrap: nowrap;
+		}
+
+		.nav-links {
+			display: flex;
+			gap: 0.5rem;
+			align-items: center;
+			flex-wrap: nowrap;
+		}
+
+		h1 {
+			font-size: 1.75rem;
+			font-weight: 600;
+			background: linear-gradient(135deg, var(--primary), var(--secondary));
+			-webkit-background-clip: text;
+			-webkit-text-fill-color: transparent;
+		}
+
+		.nav-links {
+			display: flex;
+			gap: 1rem;
+		}
+
+		.nav-link {
+			padding: 0.5rem 1rem;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 6px;
+			color: var(--text);
+			text-decoration: none;
+			transition: all 0.2s;
+		}
+
+		.nav-link:hover {
+			background: var(--primary);
+			border-color: var(--primary);
+			color: white;
+		}
+
+		.container {
+			flex: 1;
+			max-width: 1200px;
+			margin: 0 auto;
+			padding: 2rem;
+			display: flex;
+			flex-direction: column;
+			width: 100%;
+		}
+
+		.chat-container {
+			flex: 1;
+			display: flex;
+			flex-direction: column;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 12px;
+			overflow: hidden;
+		}
+
+		.chat-messages {
+			flex: 1;
+			overflow-y: auto;
+			padding: 2rem;
+			display: flex;
+			flex-direction: column;
+			gap: 1.5rem;
+		}
+
+		.message {
+			display: flex;
+			gap: 1rem;
+			animation: fadeIn 0.3s;
+		}
+
+		@keyframes fadeIn {
+			from { opacity: 0; transform: translateY(10px); }
+			to { opacity: 1; transform: translateY(0); }
+		}
+
+		.message.user {
+			flex-direction: row-reverse;
+		}
+
+		.message-avatar {
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-size: 1.25rem;
+			flex-shrink: 0;
+		}
+
+		.message.user .message-avatar {
+			background: var(--primary);
+		}
+
+		.message.agent .message-avatar {
+			background: var(--secondary);
+		}
+
+		.message-content {
+			flex: 1;
+			background: var(--bg-light);
+			padding: 1rem 1.5rem;
+			border-radius: 12px;
+			max-width: 80%;
+		}
+
+		.message.user .message-content {
+			background: var(--primary);
+			color: white;
+		}
+
+		.message-text {
+			margin-bottom: 0.5rem;
+		}
+
+		.insights-list {
+			margin-top: 1rem;
+			padding-top: 1rem;
+			border-top: 1px solid var(--border);
+		}
+
+		.insights-list h4 {
+			font-size: 0.875rem;
+			color: var(--text-muted);
+			margin-bottom: 0.5rem;
+			text-transform: uppercase;
+			letter-spacing: 0.5px;
+		}
+
+		.insights-list ul {
+			list-style: none;
+			padding-left: 0;
+		}
+
+		.insights-list li {
+			padding: 0.5rem 0;
+			padding-left: 1.5rem;
+			position: relative;
+		}
+
+		.insights-list li::before {
+			content: '💡';
+			position: absolute;
+			left: 0;
+		}
+
+		.chat-input-container {
+			padding: 1.5rem;
+			border-top: 1px solid var(--border);
+			background: var(--bg-light);
+		}
+
+		.chat-input-form {
+			display: flex;
+			gap: 1rem;
+		}
+
+		.chat-input {
+			flex: 1;
+			padding: 1rem;
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			border-radius: 8px;
+			color: var(--text);
+			font-size: 1rem;
+			font-family: inherit;
+		}
+
+		.chat-input:focus {
+			outline: none;
+			border-color: var(--primary);
+		}
+
+		.btn {
+			padding: 1rem 2rem;
+			background: var(--primary);
+			border: none;
+			border-radius: 8px;
+			color: white;
+			font-weight: 600;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+
+		.btn:hover {
+			background: var(--primary-dark);
+		}
+
+		.btn:disabled {
+			opacity: 0.5;
+			cursor: not-allowed;
+		}
+
+		.suggested-questions {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+			margin-bottom: 1rem;
+		}
+
+		.suggested-question {
+			padding: 0.5rem 1rem;
+			background: var(--bg-light);
+			border: 1px solid var(--border);
+			border-radius: 20px;
+			font-size: 0.875rem;
+			cursor: pointer;
+			transition: all 0.2s;
+		}
+
+		.suggested-question:hover {
+			background: var(--primary);
+			border-color: var(--primary);
+			color: white;
+		}
+
+		.loading {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+			color: var(--text-muted);
+		}
+
+		.loading-dots {
+			display: flex;
+			gap: 0.25rem;
+		}
+
+		.loading-dot {
+			width: 8px;
+			height: 8px;
+			border-radius: 50%;
+			background: var(--primary);
+			animation: bounce 1.4s infinite;
+		}
+
+		.loading-dot:nth-child(2) {
+			animation-delay: 0.2s;
+		}
+
+		.loading-dot:nth-child(3) {
+			animation-delay: 0.4s;
+		}
+
+		@keyframes bounce {
+			0%, 80%, 100% { transform: translateY(0); }
+			40% { transform: translateY(-10px); }
+		}
+
+		.report-section {
+			margin-top: 2rem;
+			padding: 1.5rem;
+			background: var(--bg-light);
+			border-radius: 12px;
+			border: 1px solid var(--border);
+		}
+
+		.report-actions {
+			display: flex;
+			gap: 1rem;
+			margin-top: 1rem;
+		}
+
+		.btn-secondary {
+			background: var(--bg-card);
+			border: 1px solid var(--border);
+			color: var(--text);
+		}
+
+		.btn-secondary:hover {
+			background: var(--bg-light);
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<div class="header-content">
+			<h1>🤖 AI Feedback Agent</h1>
+			<div class="nav-links">
+				<button class="theme-toggle" onclick="toggleTheme()" id="themeToggle" title="Toggle Light/Dark Mode">
+					<span id="themeIcon">🌙</span>
+				</button>
+				<a href="/" class="nav-link">← Main Dashboard</a>
+				<a href="/pm-dashboard.html" class="nav-link">📊 PM Analytics</a>
+			</div>
+		</div>
+	</header>
+
+	<div class="container">
+		<div class="chat-container">
+			<div class="chat-messages" id="chatMessages">
+				<div class="message agent">
+					<div class="message-avatar">🤖</div>
+					<div class="message-content">
+						<div class="message-text">
+							<strong>AI Agent:</strong> Hi! I'm your AI Feedback Assistant. Ask me anything about your customer feedback:
+						</div>
+						<div class="suggested-questions">
+							<div class="suggested-question" onclick="askQuestion('What are the main themes in recent feedback?')">
+								What are the main themes?
+							</div>
+							<div class="suggested-question" onclick="askQuestion('What should I prioritize this week?')">
+								What should I prioritize?
+							</div>
+							<div class="suggested-question" onclick="askQuestion('How is customer satisfaction trending?')">
+								How is satisfaction trending?
+							</div>
+							<div class="suggested-question" onclick="askQuestion('What are the most urgent issues?')">
+								Most urgent issues?
+							</div>
+							<div class="suggested-question" onclick="askQuestion('Which source has the best feedback?')">
+								Best feedback source?
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="chat-input-container">
+				<form class="chat-input-form" onsubmit="handleSubmit(event)">
+					<input 
+						type="text" 
+						class="chat-input" 
+						id="chatInput" 
+						placeholder="Ask me anything about your feedback..."
+						autocomplete="off"
+					>
+					<button type="submit" class="btn" id="sendBtn">Send</button>
+				</form>
+			</div>
+		</div>
+
+		<div class="report-section">
+			<h3 style="margin-bottom: 1rem;">📊 Automated Reports</h3>
+			<p style="color: var(--text-muted); margin-bottom: 1rem;">
+				Get AI-generated daily or weekly reports.
+			</p>
+			<div class="report-actions">
+				<button class="btn btn-secondary" onclick="getDailyReport()">📅 Daily Report</button>
+				<button class="btn btn-secondary" onclick="getWeeklyReport()">📆 Weekly Report</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		// Theme Toggle Functionality
+		function initTheme() {
+			const savedTheme = localStorage.getItem('theme') || 'dark';
+			document.documentElement.setAttribute('data-theme', savedTheme);
+			updateThemeIcon(savedTheme);
+		}
+
+		function toggleTheme() {
+			const html = document.documentElement;
+			const currentTheme = html.getAttribute('data-theme') || 'dark';
+			const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			
+			html.setAttribute('data-theme', newTheme);
+			localStorage.setItem('theme', newTheme);
+			updateThemeIcon(newTheme);
+		}
+
+		function updateThemeIcon(theme) {
+			const icon = document.getElementById('themeIcon');
+			if (icon) {
+				icon.textContent = theme === 'dark' ? '🌙' : '☀️';
+			}
+		}
+
+		// Initialize theme immediately when script loads
+		initTheme();
+
+		async function handleSubmit(event) {
+			event.preventDefault();
+			const input = document.getElementById('chatInput');
+			const question = input.value.trim();
+			
+			if (!question) return;
+
+			askQuestion(question);
+			input.value = '';
+		}
+
+		function addMessage(text, isUser = false) {
+			const messagesContainer = document.getElementById('chatMessages');
+			const messageDiv = document.createElement('div');
+			messageDiv.className = `message ${isUser ? 'user' : 'agent'}`;
+			
+			messageDiv.innerHTML = `
+				<div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+				<div class="message-content">
+					<div class="message-text">${escapeHtml(text)}</div>
+				</div>
+			`;
+			
+			messagesContainer.appendChild(messageDiv);
+			messagesContainer.scrollTop = messagesContainer.scrollHeight;
+		}
+
+		function addAgentResponse(response) {
+			const messagesContainer = document.getElementById('chatMessages');
+			const messageDiv = document.createElement('div');
+			messageDiv.className = 'message agent';
+			
+			let insightsHtml = '';
+			if (response.insights && response.insights.length > 0) {
+				insightsHtml = `
+					<div class="insights-list">
+						<h4>Key Insights</h4>
+						<ul>
+							${response.insights.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+						</ul>
+					</div>
+				`;
+			}
+
+			let recommendationsHtml = '';
+			if (response.recommendations && response.recommendations.length > 0) {
+				recommendationsHtml = `
+					<div class="insights-list">
+						<h4>Recommendations</h4>
+						<ul>
+							${response.recommendations.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+						</ul>
+					</div>
+				`;
+			}
+
+			let metricsHtml = '';
+			if (response.metrics) {
+				metricsHtml = `
+					<div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-card); border-radius: 6px;">
+						<strong>${response.metrics.keyMetric}:</strong> ${response.metrics.value}
+						${response.metrics.trend ? ` (${response.metrics.trend})` : ''}
+					</div>
+				`;
+			}
+			
+			messageDiv.innerHTML = `
+				<div class="message-avatar">🤖</div>
+				<div class="message-content">
+					<div class="message-text">
+						<strong>AI Agent:</strong> ${escapeHtml(response.response)}
+					</div>
+					${insightsHtml}
+					${recommendationsHtml}
+					${metricsHtml}
+				</div>
+			`;
+			
+			messagesContainer.appendChild(messageDiv);
+			messagesContainer.scrollTop = messagesContainer.scrollHeight;
+		}
+
+		function showLoading() {
+			const messagesContainer = document.getElementById('chatMessages');
+			const loadingDiv = document.createElement('div');
+			loadingDiv.className = 'message agent';
+			loadingDiv.id = 'loadingMessage';
+			loadingDiv.innerHTML = `
+				<div class="message-avatar">🤖</div>
+				<div class="message-content">
+					<div class="loading">
+						<span>Thinking</span>
+						<div class="loading-dots">
+							<div class="loading-dot"></div>
+							<div class="loading-dot"></div>
+							<div class="loading-dot"></div>
+						</div>
+					</div>
+				</div>
+			`;
+			messagesContainer.appendChild(loadingDiv);
+			messagesContainer.scrollTop = messagesContainer.scrollHeight;
+		}
+
+		function removeLoading() {
+			const loading = document.getElementById('loadingMessage');
+			if (loading) loading.remove();
+		}
+
+		async function askQuestion(question) {
+			addMessage(question, true);
+			showLoading();
+			
+			document.getElementById('sendBtn').disabled = true;
+
+			try {
+				const response = await fetch('/api/ai-agent/ask', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify({ question, days: 30 })
+				});
+
+				const data = await response.json();
+				removeLoading();
+				addAgentResponse(data);
+			} catch (error) {
+				removeLoading();
+				addMessage('Sorry, I encountered an error. Please try again.', false);
+			} finally {
+				document.getElementById('sendBtn').disabled = false;
+			}
+		}
+
+		async function getDailyReport() {
+			showLoading();
+			try {
+				const response = await fetch('/api/ai-agent/daily-report');
+				const report = await response.json();
+				removeLoading();
+				
+				displayReport(report, 'Daily');
+			} catch (error) {
+				removeLoading();
+				addMessage('Error generating daily report. Please try again.', false);
+			}
+		}
+
+		async function getWeeklyReport() {
+			showLoading();
+			try {
+				const response = await fetch('/api/ai-agent/weekly-report');
+				const report = await response.json();
+				removeLoading();
+				
+				displayReport(report, 'Weekly');
+			} catch (error) {
+				removeLoading();
+				addMessage('Error generating weekly report. Please try again.', false);
+			}
+		}
+
+		function displayReport(report, type) {
+			const messagesContainer = document.getElementById('chatMessages');
+			const messageDiv = document.createElement('div');
+			messageDiv.className = 'message agent';
+			
+			messageDiv.innerHTML = `
+				<div class="message-avatar">📊</div>
+				<div class="message-content">
+					<div class="message-text">
+						<strong>${type} Report - ${report.date}</strong>
+					</div>
+					<div style="margin-top: 1rem;">
+						<p>${escapeHtml(report.summary)}</p>
+					</div>
+					${report.keyInsights.length > 0 ? `
+						<div class="insights-list">
+							<h4>Key Insights</h4>
+							<ul>
+								${report.keyInsights.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+							</ul>
+						</div>
+					` : ''}
+					${report.topThemes.length > 0 ? `
+						<div style="margin-top: 1rem;">
+							<h4 style="font-size: 0.875rem; color: var(--text-muted); margin-bottom: 0.5rem;">Top Themes</h4>
+							${report.topThemes.map(t => `
+								<div style="padding: 0.5rem; background: var(--bg-card); border-radius: 6px; margin-bottom: 0.5rem;">
+									<strong>${t.theme}</strong>: ${t.count} mentions (${t.sentiment})
+								</div>
+							`).join('')}
+						</div>
+					` : ''}
+					${report.recommendations.length > 0 ? `
+						<div class="insights-list">
+							<h4>Recommendations</h4>
+							<ul>
+								${report.recommendations.map(r => `<li>${escapeHtml(r)}</li>`).join('')}
+							</ul>
+						</div>
+					` : ''}
+					<div style="margin-top: 1rem; padding: 0.75rem; background: var(--bg-card); border-radius: 6px;">
+						<strong>Metrics:</strong> Happiness Index: ${report.happinessIndex}/100 | CSAT: ${report.csatScore}%
+					</div>
+				</div>
+			`;
+			
+			messagesContainer.appendChild(messageDiv);
+			messagesContainer.scrollTop = messagesContainer.scrollHeight;
+		}
+
+
+		function escapeHtml(text) {
+			const div = document.createElement('div');
+			div.textContent = text;
+			return div.innerHTML;
+		}
+	</script>
+</body>
+</html>
+
